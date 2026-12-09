@@ -22,7 +22,13 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
         f.write(line + "\n")
-    print(f"wrote {len(line)} chars to /output/entry.txt")
+    # Round-trip verification: read the file back and confirm it holds
+    # exactly the line we intended to submit, byte for byte.
+    with open(os.path.join(out_dir, "entry.txt"), encoding="utf-8") as f:
+        written = f.read()
+    assert written == line + "\n", "entry.txt does not match the line"
+    assert len(written.strip()) <= 200, "entry exceeds the 200-char limit"
+    print(f"wrote {len(line)} chars to /output/entry.txt (verified)")
 
 
 if __name__ == "__main__":
